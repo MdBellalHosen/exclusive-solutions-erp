@@ -50,6 +50,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     available: true,
     show: (roles) => can(roles, "expenses.submit") || canViewVouchers(roles),
   },
+  { label: "Attendance", group: "Staff", href: "/attendance", stage: "Phase 4", available: true },
   { label: "Employees", group: "Staff", href: "/employees", stage: "Week 8", available: true, show: booksReaders },
   { label: "VAT & tax", group: "Books", href: "/tax", stage: "Weeks 9–10", available: true, show: booksReaders },
   { label: "Reports", group: "Books", href: "/reports", stage: "Weeks 9–10", available: true, show: booksReaders },

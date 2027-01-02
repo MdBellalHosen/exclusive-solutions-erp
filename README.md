@@ -23,7 +23,7 @@ Phase 1 is in progress. The plan below comes from the PRD's delivery plan.
 | Testing, opening balances | 11–12 | Done: opening balances, imports, go-live checklist and comparison with the old books; testing with the accounts team next |
 | Go-live and parallel run | 13–16 | Ready to start: audit trail, nightly books check and backups, rate limits, recurring vouchers, attachments and reminders are in; go-live date and parallel run with the accounts team next |
 
-Later phases: inventory and purchasing (Phase 2), sales and CRM (Phase 3), HR and payroll (Phase 4).
+Later phases: inventory and purchasing (Phase 2), sales and CRM (Phase 3), HR and payroll (Phase 4; attendance is already in).
 
 ## Phase 1 features
 
@@ -35,6 +35,7 @@ Later phases: inventory and purchasing (Phase 2), sales and CRM (Phase 3), HR an
 - Expense claims from a phone with receipt photos; petty cash and staff advances
 - Project cost centres, budgets and project P&L
 - VAT, VDS and AIT registers; Mushak 6.1 and 6.2 books; VAT return figures
+- Attendance by face for every role: register once, then check in and out with the camera; office hours, holidays and a monthly register
 - Reports exported to PDF and Excel, in BDT with lakh/crore formatting
 
 ## Tech stack

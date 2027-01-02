@@ -72,3 +72,21 @@ Neon can also roll the database back to an earlier moment, but only as far back 
 - Sessions end after 30 minutes without activity.
 - Admins and Accountants must use two-step sign-in.
 - In production, sign-in and two-step codes are limited to 5 attempts a minute from one address. The counts are kept in the database (`rate_limits`), so the limit holds across server instances.
+
+## Attendance by face
+
+Everyone with a login registers their face once (**Attendance → Register your face**) and from then on checks in and out by showing it. The day's board and the monthly register are open to every role. Only an Admin can change anything, under **Attendance → Manage attendance**.
+
+**First week**
+
+1. Set the office hours, grace minutes and weekly days off. Until then the ERP assumes 9:00 to 18:00, 15 minutes' grace and Friday off.
+2. Add this year's holidays, so nobody is marked absent on them.
+3. Ask everyone to register on their own phone, and look through **Registered faces**: a warning shows when two logins have the same face.
+
+**What is stored.** No picture is sent or kept. The phone turns the face into numbers, and only those are saved, encrypted with a key made from `BETTER_AUTH_SECRET`. **If that secret changes, everyone has to register again.** The numbers are deleted when the person removes them, when an Admin resets them, and when the login is deactivated. Attendance itself stays.
+
+**When the camera does not work, or someone does not want to use their face,** an Admin enters the time under **Enter or correct a day** with a reason. Agreeing to face attendance has to stay a free choice.
+
+**What it stops and what it does not.** The server picks random moves (turn left, turn right, open the mouth), decides the match and sets the time, so a colleague's face, a printed photo or a changed phone clock does not work. It does not stop someone with the technical skill to feed the browser a fake camera or to call the server by hand, a close look-alike, or someone who checks in and leaves. Do not use it as a way to sign in, and check by eye before cutting pay because of it.
+
+**Tuning.** If the right people are often refused, raise `MATCH_DISTANCE` in `src/lib/face-match.ts` a little (0.45 now; 0.6 is the model's own, looser value). If the wrong person ever gets in, lower it.

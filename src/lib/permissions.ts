@@ -44,6 +44,8 @@ export const PERMISSIONS = [
   "periods.lock",
   "users.manage",
   "settings.manage",
+  /** Set office hours and holidays, correct a day, and reset a registered face. Everyone sees attendance. */
+  "attendance.manage",
   /** Read the audit trail and run the books health check. */
   "audit.view",
 ] as const;

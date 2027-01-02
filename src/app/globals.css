@@ -378,3 +378,13 @@ main :is(div, section, article, form, a, details).rounded-2xl.border.bg-white {
     box-shadow: none;
   }
 }
+
+/* Attendance: the rays on the side to turn to breathe until the person turns. */
+@keyframes sun-ray {
+  50% {
+    opacity: 0.35;
+  }
+}
+.sun-ray-near {
+  animation: sun-ray 900ms ease-in-out infinite;
+}

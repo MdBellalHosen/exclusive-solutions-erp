@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Banknote, CalendarDays, Plus, TrendingUp, TriangleAlert } from "lucide-react";
 import { ActivityList } from "@/components/activity-list";
+import { AttendancePrompt } from "@/components/attendance-prompt";
 import { DonutChart, SeriesChart } from "@/components/charts";
 import { EmptyNote, FigureCard, pill, primaryButton, ProjectCard, SectionCard } from "@/components/figures";
 import { CountUp, LiveBadge } from "@/components/live";
@@ -44,6 +45,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {t("Your role does not have access to that page. Ask an Admin if you need it.")}
         </p>
       )}
+      <AttendancePrompt userId={user.id} today={today} t={t} />
       {canViewVouchers(user.roles) ? (
         <BooksDashboard today={today} days={days} user={user} lang={lang} t={t} />
       ) : (

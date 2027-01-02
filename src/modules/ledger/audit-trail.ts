@@ -52,5 +52,6 @@ export function auditLink(entity: string, id: string): string | null {
     cheque: "/cheques",
   };
   if (entity === "stock_item") return "/inventory";
+  if (["attendance", "face", "holiday", "office_hours"].includes(entity)) return "/attendance";
   return pages[entity] ? `${pages[entity]}/${id}` : null;
 }

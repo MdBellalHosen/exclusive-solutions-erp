@@ -196,7 +196,11 @@ export async function setUserActive(
     }
 
     await tx.user.update({ where: { id: userId }, data: { active } });
-    if (!active) await tx.session.deleteMany({ where: { userId } });
+    if (!active) {
+      await tx.session.deleteMany({ where: { userId } });
+      // Someone who has left has no more use for a registered face; their attendance stays.
+      await tx.faceProfile.deleteMany({ where: { userId } });
+    }
     await writeAudit(tx, {
       companyId,
       userId: actor.id,

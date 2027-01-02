@@ -32,9 +32,10 @@ export function MobileNav({ roles, userName, roleLabel }: { roles: RoleName[]; u
   return (
     <div className="flex items-center gap-2">
       {can(roles, "expenses.submit") && (
-        <Link href="/expenses/new" className="flex items-center gap-1 rounded-lg bg-green-700 px-3 py-1.5 text-sm font-medium text-white shadow-sm">
+        <Link href="/expenses/new" className="relative flex items-center gap-1 rounded-lg bg-green-700 px-3 py-1.5 text-sm font-medium text-white shadow-sm">
           <Plus aria-hidden="true" className="size-4" />
-          {t("Expense")}
+          {/* On narrow phones the word would push the menu off the screen. */}
+          <span className="max-[430px]:sr-only">{t("Expense")}</span>
         </Link>
       )}
       <details ref={menu} className="relative">
