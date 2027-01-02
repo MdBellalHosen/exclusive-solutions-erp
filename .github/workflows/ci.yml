@@ -233,6 +233,12 @@ jobs:
           grep -q 'Submit for approval' page.html
           curl -s -b assistant.txt -o page.html -w "   /employees: %{http_code}\n" http://localhost:3000/employees
           grep -q 'No employees yet' page.html
+          curl -s -b assistant.txt -o page.html -w "   /attendance: %{http_code}\n" http://localhost:3000/attendance
+          grep -q 'You have not checked in yet' page.html
+          curl -s -b assistant.txt -o page.html -w "   /attendance/scan: %{http_code}\n" "http://localhost:3000/attendance/scan?do=register"
+          grep -q 'Open the camera' page.html
+          curl -s -o /dev/null -w '%{redirect_url}' -b assistant.txt http://localhost:3000/attendance/manage | grep -q 'denied=1'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b assistant.txt http://localhost:3000/face/v1/face_recognition_model.bin)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' -b assistant.txt http://localhost:3000/attachments/missing)" = 404
           curl -s -b assistant.txt -o page.html -w "   /tax: %{http_code}\n" http://localhost:3000/tax
           grep -q 'Note 34' page.html

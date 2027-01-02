@@ -3,6 +3,7 @@ import { DEFAULT_COMPANY_ID } from "@/lib/company";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { toBusinessDate } from "@/lib/fiscal-year";
+import { forgetOldChecks } from "@/modules/attendance/faces";
 import { checkBooks } from "@/modules/ledger/integrity";
 import { generateDueVouchers } from "@/modules/ledger/recurring";
 import { generateDueInvoices } from "@/modules/sales/recurring-invoices";
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   const today = toBusinessDate();
   const recurring = await generateDueVouchers(prisma, DEFAULT_COMPANY_ID, today);
   const contracts = await generateDueInvoices(prisma, DEFAULT_COMPANY_ID, today);
+  await forgetOldChecks(prisma);
   const result = await checkBooks(prisma, DEFAULT_COMPANY_ID);
   let email = null;
   if (!result.healthy) {

@@ -251,6 +251,11 @@ model Company {
   recurringInvoices  RecurringInvoice[]
   stockItems         StockItem[]
   stockMovements     StockMovement[]
+  faceProfiles       FaceProfile[]
+  faceChecks         FaceCheck[]
+  attendanceDays     AttendanceDay[]
+  attendanceSettings AttendanceSettings?
+  holidays           Holiday[]
 
   @@map("companies")
 }
@@ -294,6 +299,10 @@ model User {
   recurringVouchers        RecurringVoucher[]
   recurringInvoices        RecurringInvoice[]
   stockMovements           StockMovement[]
+  faceProfile              FaceProfile?     @relation("FaceOwner")
+  sameFaceAs               FaceProfile[]    @relation("FaceTwin")
+  faceChecks               FaceCheck[]
+  attendanceDays           AttendanceDay[]
 
   @@map("users")
 }
@@ -1416,4 +1425,117 @@ model StockMovement {
   @@index([itemId])
   @@index([projectId])
   @@map("stock_movements")
+}
+
+// ─── Attendance ───────────────────────────────────────────────────────────
+
+/// What a face check is for.
+enum FacePurpose {
+  REGISTER
+  CHECK_IN
+  CHECK_OUT
+}
+
+enum AttendanceMethod {
+  FACE
+  /// Entered or corrected by an Admin.
+  ADMIN
+}
+
+/// A person's face as numbers, never as a picture. The numbers are encrypted (src/lib/face-crypto.ts).
+model FaceProfile {
+  userId         String   @id @map("user_id")
+  companyId      String   @map("company_id")
+  /// Encrypted face numbers. Null once the person removed them; an Admin then has to allow a new registration.
+  templates      Bytes?
+  /// Which model made the numbers; numbers from different models cannot be compared.
+  model          String
+  /// The wording the person agreed to, and when.
+  consentVersion String   @map("consent_version")
+  consentAt      DateTime @map("consent_at")
+  /// Set when the same face was already registered under another login, for an Admin to look at.
+  sameFaceAsId   String?  @map("same_face_as_id")
+  registeredAt   DateTime @default(now()) @map("registered_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user       User    @relation("FaceOwner", fields: [userId], references: [id], onDelete: Cascade)
+  company    Company @relation(fields: [companyId], references: [id])
+  sameFaceAs User?   @relation("FaceTwin", fields: [sameFaceAsId], references: [id])
+
+  @@index([companyId])
+  @@map("face_profiles")
+}
+
+/// One face check: the moves the server asked for, used once, and how it ended. Kept 30 days.
+model FaceCheck {
+  id        String      @id @default(cuid())
+  companyId String      @map("company_id")
+  userId    String      @map("user_id")
+  purpose   FacePurpose
+  steps     String[]
+  expiresAt DateTime    @map("expires_at")
+  usedAt    DateTime?   @map("used_at")
+  passed    Boolean?
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("face_checks")
+}
+
+/// One person's working day. The date is the day in Dhaka.
+model AttendanceDay {
+  id          String            @id @default(cuid())
+  companyId   String            @map("company_id")
+  userId      String            @map("user_id")
+  date        DateTime          @db.Date
+  checkInAt   DateTime          @map("check_in_at")
+  checkOutAt  DateTime?         @map("check_out_at")
+  /// Minutes after the office start, kept as judged on the day; zero when within the grace time.
+  lateMinutes Int               @default(0) @map("late_minutes")
+  checkInBy   AttendanceMethod  @map("check_in_by")
+  checkOutBy  AttendanceMethod? @map("check_out_by")
+  /// Why an Admin entered or changed the times.
+  note        String?
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@unique([companyId, userId, date])
+  @@index([companyId, date])
+  @@map("attendance_days")
+}
+
+/// Office hours. Without a row the defaults in src/lib/attendance.ts apply.
+model AttendanceSettings {
+  companyId    String   @id @map("company_id")
+  /// "09:00", Dhaka time.
+  startTime    String   @map("start_time") @db.VarChar(5)
+  endTime      String   @map("end_time") @db.VarChar(5)
+  graceMinutes Int      @map("grace_minutes")
+  /// Weekly days off: 0 is Sunday, 5 is Friday.
+  daysOff      Int[]    @map("days_off")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@map("attendance_settings")
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  companyId String   @map("company_id")
+  date      DateTime @db.Date
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, date])
+  @@map("holidays")
 }
